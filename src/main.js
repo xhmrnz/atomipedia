@@ -1,4 +1,6 @@
-import {$,$$,icon,categories,phases,category,color,mass,tile,matches,tone,toast,toggleAudio,motion} from './shared.js'
+import {$,$$,icon,categories,phases,category,color,mass,tile,matches,tone,toast,toggleAudio,motion,total,best} from './shared.js'
+import {lang,t,switchLanguage,takeState,localizePage} from './i18n.js'
+import {page} from './page.id.js'
 import {elements} from './elements.js'
 import {sky, orbitArt} from './cosmos.js'
 import {universe} from './universe.js'
@@ -6,10 +8,11 @@ import {laboratory} from './lab.js'
 import {inspector,guide} from './detail.js'
 import {phaseAt,phaseColors} from './phase.js'
 import {setupOrientation} from './orientation.js'
+localizePage(page)
 $$('[data-i]').forEach(node=>node.outerHTML=icon(node.dataset.i,20))
 sky($('#space'))
 const saved=new Set()
-try{for(const id of JSON.parse(localStorage.getItem('atomika-saved')||'[]'))if(elements[id-1])saved.add(id)}catch{}
+try{for(const id of JSON.parse(localStorage.getItem('atomipedia-saved')||localStorage.getItem('atomika-saved')||'[]'))if(elements[id-1])saved.add(id)}catch{}
 let section, chosen=elements[5], view='2d', galaxy, preview, timer, phase='', cat='', period='', results=elements
 const grid=$('#grid'),query=$('#query'),filter=$('#filter'),menu=$('#filter-menu')
 let temperature=null
@@ -23,8 +26,8 @@ const detail=inspector({
   const add=!saved.has(e.z)
   if(add)saved.add(e.z)
   else saved.delete(e.z)
-  try{ localStorage.setItem('atomika-saved',JSON.stringify([...saved])) }
-  catch{toast('Koleksi hanya tersedia selama sesi ini.')}
+  try{ localStorage.setItem('atomipedia-saved',JSON.stringify([...saved])) }
+  catch{toast(t('Saved elements only last for this session.','Koleksi hanya tersedia selama sesi ini.'))}
   fillSaved()
  },
  add(e){
@@ -40,9 +43,9 @@ function showDetail(e){
 }
 function fillSaved(){
  const list=[...saved].map(id=>elements[id-1]).reverse()
- $('#koleksi').innerHTML=`<div class="toolbar"><div class="heading"><h1>Tersimpan</h1><span class="count">${list.length} unsur</span></div></div>
+ $('#koleksi').innerHTML=`<div class="toolbar"><div class="heading"><h1>${t('Saved','Tersimpan')}</h1><span class="count">${total(list.length)}</span></div></div>
  ${list.length?`<div class="saved-grid">${list.map(e=>`<button class="saved panel" style="--c:${color(e)}" data-z="${e.z}"><span class="saved-icon">${icon('Bookmark',20)}</span><div class="meta">${e.z} &nbsp;·&nbsp; ${category(e)}</div><strong>${e.symbol}</strong><h2>${e.name}</h2><span>${mass(e)} &nbsp;·&nbsp; ${phases[e.phase]}</span></button>`).join('')}</div>`:
- `<div class="empty"><span class="halo">${icon('Bookmark',38)}</span><h2>Belum ada unsur tersimpan</h2><p>Tekan ikon penanda di detail unsur untuk menyimpannya di perangkat ini.</p><a href="#tabel" class="btn primary">Jelajahi unsur</a></div>`}`
+ `<div class="empty"><span class="halo">${icon('Bookmark',38)}</span><h2>${t('No saved elements yet','Belum ada unsur tersimpan')}</h2><p>${t('Tap the bookmark in an element’s details to keep it on this device.','Tekan ikon penanda di detail unsur untuk menyimpannya di perangkat ini.')}</p><a href="#tabel" class="btn primary">${t('Explore elements','Jelajahi unsur')}</a></div>`}`
  $$('.saved').forEach(b=>b.onclick=()=>showDetail(elements[b.dataset.z-1]))
 }
 function route(){
@@ -78,11 +81,11 @@ full.onclick=async()=>{
  try{
   if(document.fullscreenElement)await document.exitFullscreen()
   else await document.documentElement.requestFullscreen()
- }catch{toast('Layar penuh tidak tersedia di peramban ini.')}
+ }catch{toast(t('Full screen is not available in this browser.','Layar penuh tidak tersedia di peramban ini.'))}
 }
 document.onfullscreenchange=()=>{
  full.innerHTML=icon(document.fullscreenElement?'Minimize':'Maximize',20)
- full.title=document.fullscreenElement?'Keluar dari layar penuh':'Layar penuh'
+ full.title=document.fullscreenElement?t('Exit full screen','Keluar dari layar penuh'):t('Full screen','Layar penuh')
  full.setAttribute('aria-label',full.title)
 }
 document.addEventListener('click',e=>{
@@ -93,13 +96,13 @@ function peek(e){
  if(!e||chosen===e&&preview)return
  chosen=e
  const el=$('#feature')
- el.setAttribute('aria-label','Buka detail '+e.name)
+ el.setAttribute('aria-label',t('Open details for ','Buka detail ')+e.name)
  el.style.setProperty('--c',tint(e))
  $('#feature-text').innerHTML=`<span class="feature-name">${e.name} <span class="tag">${temperature===null?category(e):phases[state(e)]}</span></span>
  <span class="stats">
-  <span>${String(e.mass).startsWith('[')?'Nomor massa':'Massa atom'}<b>${mass(e)}</b></span>
-  <span>Nomor atom<b>${e.z}</b></span>
-  <span>${temperature===null?'Wujud':'Suhu'}<b id="focus-phase">${temperature===null?phases[state(e)]:temperature+' °C'}</b></span>
+  <span>${String(e.mass).startsWith('[')?t('Mass number','Nomor massa'):t('Atomic mass','Massa atom')}<b>${mass(e)}</b></span>
+  <span>${t('Atomic number','Nomor atom')}<b>${e.z}</b></span>
+  <span>${temperature===null?t('State','Wujud'):t('Temperature','Suhu')}<b id="focus-phase">${temperature===null?phases[state(e)]:temperature+' °C'}</b></span>
  </span>`
  if(!motion.matches)$('#feature-text').animate([{opacity:.55,transform:'translateY(2px)'},{opacity:1,transform:'none'}],{duration:200})
  $('.element.active',grid)?.classList.remove('active')
@@ -113,7 +116,7 @@ for(let i=1;i<=18;i++)label(i,i+1,1,'axis group')
 for(let i=1;i<=7;i++)label(i,1,i+1,'axis period')
 for(const [i,k] of ['lanthanide','actinide'].entries()){
  const str=i?'89–103':'57–71'
- label(`<button title="Sorot ${categories[k][0]}" data-cat="${k}" style="--c:${categories[k][1]}">${str}<small>${i?'**':'*'}</small></button>`,4,i+7,'series')
+ label(`<button title="${t('Highlight','Sorot')} ${categories[k][0]}" data-cat="${k}" style="--c:${categories[k][1]}">${str}<small>${i?'**':'*'}</small></button>`,4,i+7,'series')
  label(`<span style="--c:${categories[k][1]}"><span class="full-series">${i?'**':'*'} &nbsp;${categories[k][0]}</span><span class="short-series">${i?'Ac–Lr':'La–Lu'}</span></span>`,'2/5',10+i,'series-label')
 }
 for(const e of elements){
@@ -139,22 +142,22 @@ $('#feature').onclick=()=>showDetail(chosen)
 $('#expand').onclick=()=>{
  const larger=$('#plane').classList.toggle('expanded')
  $('#expand').setAttribute('aria-pressed',larger)
- $('#expand').innerHTML=icon(larger?'Minimize':'Maximize',16)+(larger?'Ringkas tabel':'Perbesar tabel')
+ $('#expand').innerHTML=icon(larger?'Minimize':'Maximize',16)+(larger?t('Compact table','Ringkas tabel'):t('Enlarge table','Perbesar tabel'))
  if(larger)$('#z'+chosen.z).scrollIntoView({inline:'center',block:'nearest'})
 }
 $('#legend').innerHTML=Object.entries(categories).map(([k,[name,c]])=>`<button style="--c:${c}" data-cat="${k}" aria-pressed="false"><span></span>${name}</button>`).join('')
 const filterOptions=(name,obj)=>Object.entries(obj).map(([key,text])=>`<button data-${name}="${key}" aria-pressed="false">${text}</button>`).join('')
-menu.innerHTML=`<div class="line"><h3>Filter unsur</h3><button class="link" id="reset">Atur ulang</button></div>
- <h4 id="phase-title">Wujud pada 25 °C</h4><div class="chips">${filterOptions('phase',phases)}</div>
- <h4>Periode</h4><div class="chips periods">${filterOptions('period',[1,2,3,4,5,6,7].reduce((o,i)=>({...o,[i]:i}),{}))}</div>
- <h4>Kategori</h4><div class="chips">${filterOptions('cat',Object.fromEntries(Object.entries(categories).map(([k,v])=>[k,v[0]])))}</div>
- <button class="btn primary" id="done">Tampilkan unsur</button>`
+menu.innerHTML=`<div class="line"><h3>${t('Filter elements','Filter unsur')}</h3><button class="link" id="reset">${t('Reset','Atur ulang')}</button></div>
+ <h4 id="phase-title">${t('State at','Wujud pada')} 25 °C</h4><div class="chips">${filterOptions('phase',phases)}</div>
+ <h4>${t('Period','Periode')}</h4><div class="chips periods">${filterOptions('period',[1,2,3,4,5,6,7].reduce((o,i)=>({...o,[i]:i}),{}))}</div>
+ <h4>${t('Category','Kategori')}</h4><div class="chips">${filterOptions('cat',Object.fromEntries(Object.entries(categories).map(([k,v])=>[k,v[0]])))}</div>
+ <button class="btn primary" id="done">${t('Show elements','Tampilkan unsur')}</button>`
 function showClimate(){
  const enabled=temperature!==null
  $('#climate').hidden=!enabled
  $('#legend').hidden=enabled
  $('#heat').setAttribute('aria-pressed',enabled)
- $('#phase-title').textContent='Wujud pada '+(temperature??25)+' °C'
+ $('#phase-title').textContent=t('State at ','Wujud pada ')+(temperature??25)+' °C'
  $('[data-phase="transition"]',menu).hidden=!enabled
  const counts=Object.fromEntries(Object.keys(phases).map(k=>[k,0]))
  for(const e of elements){
@@ -167,11 +170,11 @@ function showClimate(){
  if(enabled){
    $('.phase-key').innerHTML=Object.entries(phaseColors).map(([p,c])=>`<span style="--c:${c}">${phases[p]} <b>${counts[p]}</b></span>`).join('')
    $('#degrees').value=$('#temp-range').value=temperature
-   $('#temp-range').setAttribute('aria-valuetext',temperature+' derajat Celsius')
+   $('#temp-range').setAttribute('aria-valuetext',temperature+t(' degrees Celsius',' derajat Celsius'))
  }
  $('#feature').style.setProperty('--c',tint(chosen))
  $('#feature .tag').textContent=enabled?phases[state(chosen)]:category(chosen)
- $('#focus-phase').parentNode.firstChild.nodeValue=enabled?'Suhu':'Wujud'
+ $('#focus-phase').parentNode.firstChild.nodeValue=enabled?t('Temperature','Suhu'):t('State','Wujud')
  $('#focus-phase').textContent=enabled?temperature+' °C':phases[state(chosen)]
  if(!enabled&&phase==='transition')phase=''
  apply()
@@ -195,11 +198,11 @@ function apply(){
   b.classList.toggle('dim',!ids.has(e.z))
   b.disabled=!ids.has(e.z)
  }
- const match=results.find(e=>e.symbol.toLowerCase()===q)||results[0]
+ const match=best(results,q)
  if(match&&(q||!ids.has(chosen.z)))peek(match)
  galaxy?.filter(ids,chosen.z)
  $('#feature').hidden=!match
- $('#total').textContent=results.length+' unsur'
+ $('#total').textContent=total(results.length)
  query.parentNode.classList.toggle('typing',!!query.value)
  for(const [key,selected] of Object.entries({phase,cat,period})){
   for(const b of $$('[data-'+key+']'))b.setAttribute('aria-pressed',selected===b.dataset[key])
@@ -207,9 +210,9 @@ function apply(){
  const active=$('#activeFilters')
  active.hidden=!(cat||phase||period||!match)
  filter.classList.toggle('selected',!!(cat||phase||period))
- active.innerHTML=(!match?'Tidak ada unsur yang cocok. ':[categories[cat]?.[0],phases[phase],period?'Periode '+period:''].filter(Boolean).join(' · '))+'<button class="link">Hapus filter '+icon('X',16)+'</button>'
+ active.innerHTML=(!match?t('No matching elements. ','Tidak ada unsur yang cocok. '):[categories[cat]?.[0],phases[phase],period?t('Period ','Periode ')+period:''].filter(Boolean).join(' · '))+'<button class="link">'+t('Clear filters','Hapus filter')+' '+icon('X',16)+'</button>'
  $('button',active).onclick=reset
- $('#done').textContent=`Tampilkan ${results.length} unsur`
+ $('#done').textContent=t('Show ','Tampilkan ')+total(results.length)
 }
 function reset(){cat=phase=period=query.value='';apply();closeMenu()}
 for(const b of $$('[data-cat]'))b.onclick=()=>{cat=cat===b.dataset.cat?'':b.dataset.cat;apply()}
@@ -247,5 +250,19 @@ for(const b of $$('[data-view]'))b.onclick=()=>{
  }else galaxy?.stop()
 }
 route()
-setupOrientation()
+const language=$('#lang'), restored=takeState()
+language.innerHTML=['en','id'].map(code=>`<span${code===lang?' class="on"':''}>${code.toUpperCase()}</span>`).join('/')
+language.title=t('Ganti ke bahasa Indonesia','Switch to English')
+language.lang=t('id','en')
+language.setAttribute('aria-label',language.title)
+language.onclick=()=>switchLanguage({view,temperature,cat,phase,period,query:query.value,z:chosen.z,lab:lab.symbols()})
+if(restored){
+ lab.fill(restored.lab)
+;({cat,phase,period,temperature}=restored)
+ query.value=restored.query
+ showClimate()
+ if(results.includes(elements[restored.z-1]))peek(elements[restored.z-1])
+ if(restored.view==='3d')$('[data-view="3d"]').click()
+}
+setupOrientation(!!restored)
 

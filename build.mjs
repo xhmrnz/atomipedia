@@ -17,5 +17,5 @@ const html = (await read('src/page.html'))
   .replace('<!-- APP -->',()=>'<script>'+app.outputFiles[0].text.replaceAll('</script','<\\/script')+'</script>')
 await mkdir('dist',{recursive:true})
 await writeFile('dist/index.html',html+'\n<!--'+licenses.replaceAll('--','- -')+'-->')
-console.log('Atomika • dist/index.html • '+(Buffer.byteLength(html)/1024).toFixed()+' KiB')
+console.log('Atomipedia • dist/index.html • '+(Buffer.byteLength(html)/1024).toFixed()+' KiB')
 

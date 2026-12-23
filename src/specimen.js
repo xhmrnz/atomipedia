@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { captionOf, isAbstract } from './captions.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // These are illustrations of bulk samples, not crystal-unit or molecular models.
@@ -347,7 +348,7 @@ function ampoule(parent, finish, rng, element) {
   if (bromine) {
     mesh(parent,lathe([[0,-1.259],[.58,-1.259],[.643,-1.24],[.682,-1.16],[.682,-.126],
       [.678,-.092],[.655,-.12],[.62,-.135],[0,-.136]]),finish(0x911906,.065,.004,.38));
-    return { caption:'Brom cair dan ilustrasi uapnya dalam vial tertutup.' };
+    return {};
   }
   const atom = new THREE.SphereGeometry(mono ? .074 : .058,18,12);
   const mat = finish(color || {O:0xfc6a80,N:0x79a2fc,H:0xe5f8ff}[symbol] || 0xceacff,.18,.01,.4);
@@ -369,7 +370,7 @@ function ampoule(parent, finish, rng, element) {
     instances.instanceMatrix.needsUpdate=true;
   };
   update(0);
-  return {update,caption:`Gas ${symbol}${mono ? '' : '₂'} dalam vial. Warna dan ukuran ${mono?'atom':'molekul'} bersifat ilustratif.`};
+  return {update};
 }
 
 // For elements without a representative macroscopic sample, deliberately
@@ -390,8 +391,7 @@ function abstract(parent,rng,element) {
   const cloud = new THREE.Points(geo,new THREE.PointsMaterial({size:.018,vertexColors:true,
     transparent:true,opacity:.79,blending:THREE.AdditiveBlending,depthWrite:false}));
   parent.add(cloud);
-  return {caption:'Ilustrasi abstrak. Tidak mewakili rupa sampel atau struktur atom.',
-    update(t) { cloud.rotation.set(Math.sin(t*.65)*.25,t*.38,.5); }};
+  return {update(t) { cloud.rotation.set(Math.sin(t*.65)*.25,t*.38,.5); }};
 }
 
 function centerAndScale(group) {
@@ -435,7 +435,7 @@ export function createSpecimen(element, renderer) {
     return makeFinish(texture,...args);
   }
   let model;
-  if (phase==='unknown'||z>=99||symbol==='At'||symbol==='Fr') {
+  if (isAbstract(element)) {
     model=abstract(specimen,rng,element);
   } else if (phase==='gas'||symbol==='Br') {
     model=ampoule(specimen,finish,rng,element);
@@ -452,17 +452,8 @@ export function createSpecimen(element, renderer) {
   }
   if (!model && symbol!=='Hg' && specimen.children.length>1) batchCrystals(specimen);
   centerAndScale(specimen);
-  const caption = model?.caption || {
-    C:'Karbon dalam bentuk grafit berlapis.',
-    Bi:'Kristal bismut. Warna pelangi berasal dari lapisan oksida tipis.',
-    S:'Kristal belerang kuning.',
-    P:'Ilustrasi alotrop fosfor merah.',
-    Se:'Ilustrasi alotrop selenium kelabu.',
-    Hg:'Tetesan raksa cair yang memantulkan cahaya.',
-    I:'Kristal iodin padat.',
-  }[symbol] || 'Ilustrasi sampel padat. Tekstur dan ukuran tidak berskala.';
   return {
-    scene, object, caption,
+    scene, object, caption: captionOf(element),
     update(seconds) { model?.update?.(seconds); },
     dispose() {
       const resources = new Set();

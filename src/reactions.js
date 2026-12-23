@@ -1,4 +1,6 @@
 import { elements } from './elements.js';
+import { t } from './i18n.js';
+import { english } from './reactions.en.js';
 
 // Each entry describes one possible outcome under the stated conditions.
 // An element selection describes species, not amounts. Never infer a reaction
@@ -31,7 +33,7 @@ const sources = {
 
 const base = {
   kind: 'mixture', equation: '', source: '', effect: 'none', color: '#9cbedc',
-  requiresActivation: false, condition: 'Suhu ruang, tekanan atmosfer',
+  requiresActivation: false, condition: t('Room temperature, atmospheric pressure', 'Suhu ruang, tekanan atmosfer'),
 };
 
 function path(symbols, title, equation, condition, observation, explanation,
@@ -66,7 +68,7 @@ const heatNotice = 'Model ini menggambarkan reaksi pada suhu tinggi. Laju pada s
 const ammonia = 'N₂ + 3H₂ ⇌ 2NH₃';
 const water = '2H₂ + O₂ → 2H₂O';
 
-export const reactions = [
+const scenarios = [
   path('H O', 'Pembentukan air', water, 'Energi aktivasi, lalu pendinginan',
     'Energi dilepas sebagai panas. Uap air dapat mengembun menjadi tetes bening setelah mendingin.',
     'Dua molekul hidrogen dan satu molekul oksigen menyusun dua molekul air. Atomnya tetap sama, tetapi ikatannya berubah.',
@@ -301,6 +303,12 @@ export const reactions = [
     'Oksida klorin memang dikenal. Reaksi langsung kedua unsur ini pada kondisi ruang tidak menghasilkan oksida tersebut. Klorin tetap beracun.', sources.oxygen),
 ];
 
+// Equations, conditions and visuals are shared. Only the wording depends on the language.
+export const reactions = t(
+  scenarios.map(entry => ({ ...entry, ...english[entry.symbols.join(' ')] })),
+  scenarios,
+);
+
 const key = symbols => [...symbols].sort().join('|');
 const lookup = new Map(reactions.map(entry => [key(entry.symbols), entry]));
 const diatomic = { H: 'H₂', N: 'N₂', F: 'F₂', Cl: 'Cl₂', Br: 'Br₂', I: 'I₂' };
@@ -312,27 +320,38 @@ function single(symbols) {
   const molecule = diatomic[symbol];
   const result = {
     ...base, status: 'single', kind: 'sample', symbols,
-    title: element ? 'Sampel ' + element.name.toLowerCase() : 'Sampel satu unsur',
-    condition: element?.phase === 'unknown' ? 'Ilustrasi atom tunggal' : 'Satu unsur pada suhu ruang',
-    observation: element?.appearance || 'Wadah berisi satu jenis unsur.',
-    explanation: element?.description || 'Pilih unsur lain untuk menyelidiki interaksinya. Model ini tidak menghitung perubahan fase atau peluruhan inti atom.',
+    title: element
+      ? t(element.name + ' sample', 'Sampel ' + element.name.toLowerCase())
+      : t('Single-element sample', 'Sampel satu unsur'),
+    condition: element?.phase === 'unknown' 
+      ? t('Illustration of a single atom', 'Ilustrasi atom tunggal')
+      : t('One element at room temperature', 'Satu unsur pada suhu ruang'),
+    observation: element?.appearance || t('The vessel holds one kind of element.', 'Wadah berisi satu jenis unsur.'),
+    explanation: element?.description 
+      || t('Choose another element to explore how they interact. This model does not calculate phase changes or nuclear decay.',
+        'Pilih unsur lain untuk menyelidiki interaksinya. Model ini tidak menghitung perubahan fase atau peluruhan inti atom.'),
     source: element?.url || '',
   };
   if (molecule) {
-    result.observation = 'Molekul ' + molecule + ' terdiri dari dua atom sejenis.';
-    result.explanation = 'Angka kecil menyatakan jumlah atom dalam satu molekul. Walau ada dua atom, keduanya berasal dari unsur yang sama.';
+    result.observation = t('A ' + molecule + ' molecule consists of two atoms of the same kind.',
+      'Molekul ' + molecule + ' terdiri dari dua atom sejenis.');
+    result.explanation = t('The small number shows how many atoms one molecule has. There are two atoms, but both are the same element.',
+      'Angka kecil menyatakan jumlah atom dalam satu molekul. Walau ada dua atom, keduanya berasal dari unsur yang sama.');
     result.source = sources.nonmetals;
   } else if (lightNoble.has(symbol)) {
-    result.observation = 'Gas ini terdiri dari atom tunggal yang bergerak bebas.';
-    result.explanation = 'Kulit elektron terluar yang penuh membuat atom gas mulia ini sangat sukar bereaksi pada kondisi ruang.';
+    result.observation = t('This gas consists of single atoms that move freely.', 'Gas ini terdiri dari atom tunggal yang bergerak bebas.');
+    result.explanation = t('A full outer electron shell makes the atoms of this noble gas very unreactive under room conditions.',
+      'Kulit elektron terluar yang penuh membuat atom gas mulia ini sangat sukar bereaksi pada kondisi ruang.');
     result.source = sources.noble;
   } else if (symbol === 'S') {
-    result.observation = 'Belerang padat umumnya mengandung cincin S₈.';
-    result.explanation = 'Delapan atom belerang terikat membentuk cincin berlekuk seperti mahkota. Pada suhu tinggi, cincin dapat membuka dan bergabung menjadi rantai panjang.';
+    result.observation = t('Solid sulfur usually contains S₈ rings.', 'Belerang padat umumnya mengandung cincin S₈.');
+    result.explanation = t('Eight sulfur atoms join in a puckered ring shaped like a crown. At high temperatures, the rings can open and link into long chains.',
+      'Delapan atom belerang terikat membentuk cincin berlekuk seperti mahkota. Pada suhu tinggi, cincin dapat membuka dan bergabung menjadi rantai panjang.');
     result.source = sources.nonmetals;
   } else if (symbol === 'C') {
-    result.observation = 'Intan dan grafit sama-sama tersusun dari karbon.';
-    result.explanation = 'Dalam grafit, atom tersusun berlapis. Dalam intan, atom membentuk jaringan tiga dimensi yang kuat. Bentuk berbeda dari unsur yang sama disebut alotrop.';
+    result.observation = t('Diamond and graphite are both made of carbon.', 'Intan dan grafit sama-sama tersusun dari karbon.');
+    result.explanation = t('In graphite, the atoms lie in layers. In diamond, they form a strong three-dimensional network. Different forms of the same element are called allotropes.',
+      'Dalam grafit, atom tersusun berlapis. Dalam intan, atom membentuk jaringan tiga dimensi yang kuat. Bentuk berbeda dari unsur yang sama disebut alotrop.');
     result.source = sources.nonmetals;
   }
   return result;
@@ -347,7 +366,8 @@ export function simulate(symbols, activated = false) {
       return {
         ...entry, symbols: selected, status: 'pending', equation: '', effect: 'none',
         color: base.color, observation: entry.before,
-        explanation: 'Skenario ini memerlukan kondisi khusus. Hasil yang ditampilkan setelah aktivasi hanya berlaku untuk kondisi yang dijelaskan.',
+        explanation: t('This scenario needs specific conditions. The result shown after activation applies only to the conditions described.',
+          'Skenario ini memerlukan kondisi khusus. Hasil yang ditampilkan setelah aktivasi hanya berlaku untuk kondisi yang dijelaskan.'),
       };
     }
     return { ...entry, symbols: selected, status: entry.kind === 'mixture' ? 'inert' : 'reaction' };
@@ -355,18 +375,24 @@ export function simulate(symbols, activated = false) {
   if (selected.length === 1) return single(selected);
   if (selected.length > 1 && selected.every(symbol => lightNoble.has(symbol))) {
     return {
-      ...base, status: 'inert', symbols: selected, title: 'Campuran gas mulia',
-      observation: 'Atom gas mulia bercampur tanpa membentuk senyawa baru.',
-      explanation: 'Pada suhu dan tekanan ruang, atom-atom ini memiliki kulit terluar yang penuh dan sukar bereaksi satu sama lain.',
+      ...base, status: 'inert', symbols: selected, title: t('Noble gas mixture', 'Campuran gas mulia'),
+      observation: t('Noble gas atoms mix without forming a new compound.', 'Atom gas mulia bercampur tanpa membentuk senyawa baru.'),
+      explanation: t('At room temperature and pressure, these atoms have full outer shells and hardly react with one another.',
+        'Pada suhu dan tekanan ruang, atom-atom ini memiliki kulit terluar yang penuh dan sukar bereaksi satu sama lain.'),
       source: sources.noble,
     };
   }
   return {
     ...base, kind: 'unknown', status: 'unknown', symbols: selected,
-    title: selected.length ? 'Kombinasi belum dimodelkan' : 'Wadah kosong',
-    condition: '', observation: selected.length ? 'Hasil belum dapat diprediksi.' : 'Belum ada unsur di dalam wadah.',
+    title: selected.length
+      ? t('Combination not modeled yet', 'Kombinasi belum dimodelkan')
+      : t('Empty vessel', 'Wadah kosong'),
+    condition: '', observation: selected.length
+      ? t('The result cannot be predicted yet.', 'Hasil belum dapat diprediksi.')
+      : t('There are no elements in the vessel yet.', 'Belum ada unsur di dalam wadah.'),
     explanation: selected.length
-      ? 'Belum ada skenario untuk seluruh kombinasi ini. Reaksi tetap mungkin terjadi dan campuran bisa berbahaya.'
-      : 'Pilih unsur untuk memulai pengamatan.',
+      ? t('There is no scenario for this exact combination. A reaction may still occur, and the mixture could be dangerous.',
+        'Belum ada skenario untuk seluruh kombinasi ini. Reaksi tetap mungkin terjadi dan campuran bisa berbahaya.')
+      : t('Choose an element to start observing.', 'Pilih unsur untuk memulai pengamatan.'),
   };
 }

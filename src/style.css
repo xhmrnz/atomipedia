@@ -589,4 +589,19 @@ dialog#orientation{width:min(88vw,380px);padding:27px;text-align:center;backgrou
  .toolbar .search kbd{display:none}
  .toolbar .search input::placeholder{font-size:.7rem}
 }
-
+#lang{width:auto;padding:0 6px;gap:3px;font-size:.78rem;font-weight:600;letter-spacing:.01em;color:#7f8ba0}
+#lang .on{color:var(--mint)}
+@media(max-width:390px){
+ .tools{gap:0}
+ .tools .icon{width:33px}
+ .tools .vline{display:none}
+ #lang{padding:0 4px}
+ #feature .stats span{font-size:.66rem;padding:0 6px;letter-spacing:-.015em}
+ #feature .stats span:first-child{padding-left:0}
+}
+@media(max-width:340px){
+ .tools .icon{width:29px}
+ .brand{font-size:1.18rem;gap:5px}
+ .brand svg{width:29px}
+ #feature .stats span{font-size:.6rem;padding:0 4px}
+}

@@ -1,9 +1,13 @@
-import { profiles } from './profiles.js';
+import { lang, t } from './i18n.js';
+import { profiles as indonesianProfiles } from './profiles.js';
+import { profiles as englishProfiles } from './profiles.en.js';
+
+const profiles = t(englishProfiles, indonesianProfiles);
 
 // CIAAW standard weights (abridged), isotope mass numbers in brackets.
 // Physical data from PubChem. See DATA.md for unit conversions and exclusions.
 const properties = [
-  // Z, symbol, name, English, mass, group, period, category, phase, config, shells, g/cm³, °C melt, °C boil, Pauling
+  // Z, symbol, Indonesian, English, mass, group, period, category, phase, config, shells, g/cm³, °C melt, °C boil, Pauling
   [1, "H", "Hidrogen", "Hydrogen", "1.0080", 1, 1, "nonmetal", "gas", "1s¹", [1], 0.00008988, -259.34, -252.87, 2.2],
   [2, "He", "Helium", "Helium", "4.0026", 18, 1, "noble", "gas", "1s²", [2], 0.0001785, null, -268.93, null],
   [3, "Li", "Litium", "Lithium", "6.94", 1, 2, "alkali", "padat", "[He] 2s¹", [2,1], 0.534, 180.5, 1342, 0.98],
@@ -125,12 +129,18 @@ const properties = [
 ];
 
 const notes = {
-  He: 'Pada tekanan atmosfer, helium tetap cair ketika didinginkan mendekati nol mutlak. Helium padat memerlukan tekanan lebih tinggi.',
-  C: 'Massa jenis ini untuk grafit. Pada tekanan atmosfer, karbon menyublim sekitar 3.825 °C tanpa melalui fase cair.',
-  P: 'Massa jenis dan suhu perubahan fase merujuk pada fosfor putih. Bentuk merah dan hitam mempunyai sifat berbeda.',
-  As: 'Pada tekanan atmosfer, arsen menyublim sekitar 616 °C. Fase cairnya hanya stabil pada tekanan lebih tinggi.',
-  Pd: 'Subkulit 4d terisi penuh dan 5s kosong pada keadaan dasar. Itu sebabnya atom ini hanya memiliki empat kulit terisi meski terletak di periode kelima.',
-  Po: 'Penggolongan polonium bervariasi. Tabel ini mengikuti kategori metaloid di PubChem.',
+  He: t('At atmospheric pressure, helium stays liquid even when cooled close to absolute zero. Solid helium needs a higher pressure.',
+    'Pada tekanan atmosfer, helium tetap cair ketika didinginkan mendekati nol mutlak. Helium padat memerlukan tekanan lebih tinggi.'),
+  C: t('This density is for graphite. At atmospheric pressure, carbon sublimes at about 3,825 °C without passing through a liquid phase.',
+    'Massa jenis ini untuk grafit. Pada tekanan atmosfer, karbon menyublim sekitar 3.825 °C tanpa melalui fase cair.'),
+  P: t('The density and phase change temperatures refer to white phosphorus. The red and black forms have different properties.',
+    'Massa jenis dan suhu perubahan fase merujuk pada fosfor putih. Bentuk merah dan hitam mempunyai sifat berbeda.'),
+  As: t('At atmospheric pressure, arsenic sublimes at about 616 °C. Its liquid phase is stable only at higher pressure.',
+    'Pada tekanan atmosfer, arsen menyublim sekitar 616 °C. Fase cairnya hanya stabil pada tekanan lebih tinggi.'),
+  Pd: t('In the ground state, the 4d subshell is full and 5s is empty. That is why this atom has only four occupied shells even though it is in the fifth period.',
+    'Subkulit 4d terisi penuh dan 5s kosong pada keadaan dasar. Itu sebabnya atom ini hanya memiliki empat kulit terisi meski terletak di periode kelima.'),
+  Po: t('Sources classify polonium differently. This table follows PubChem, which lists it as a metalloid.',
+    'Penggolongan polonium bervariasi. Tabel ini mengikuti kategori metaloid di PubChem.'),
 };
 
 const aliases = {
@@ -143,16 +153,16 @@ const aliases = {
 };
 
 export const elements = properties.map(([
-  z, symbol, name, english, mass, group, period, category, phase, config, shells, density, melt, boil, en,
+  z, symbol, indonesian, english, mass, group, period, category, phase, config, shells, density, melt, boil, en,
 ]) => {
   const [appearance, description, uses] = profiles[symbol];
   const configPredicted = z >= 103;
   const note = notes[symbol] || (phase === 'unknown'
-    ? 'Belum ada sampel yang cukup untuk memastikan sifat fisik makroskopisnya.' +
-      (configPredicted ? ' Konfigurasi dan sebaran elektronnya mengikuti prediksi teori.' : '')
-    : z >= 93 ? 'Data fisik untuk aktinida berat terbatas. Sebagian nilainya merupakan taksiran.' : '');
+    ? t('No sample is large enough yet to confirm its bulk physical properties.', 'Belum ada sampel yang cukup untuk memastikan sifat fisik makroskopisnya.') +
+      (configPredicted ? t(' Its electron configuration and shells follow theoretical predictions.', ' Konfigurasi dan sebaran elektronnya mengikuti prediksi teori.') : '')
+    : z >= 93 ? t('Physical data for the heavy actinides are limited. Some of the values are estimates.', 'Data fisik untuk aktinida berat terbatas. Sebagian nilainya merupakan taksiran.') : '');
   return {
-    z, symbol, name, english, mass, group, period, category, phase, config, shells,
+    z, symbol, name: lang === 'id' ? indonesian : english, indonesian, english, mass, group, period, category, phase, config, shells,
     density, melt, boil, en, appearance, description, uses, note, configPredicted,
     aliases: aliases[symbol] || '',
     url: `https://periodic-table.rsc.org/element/${z}`,

@@ -1,29 +1,70 @@
-# Atomika
+# Atomipedia
 
-Eksplorasi 118 unsur berbahasa Indonesia, visualisasi Three.js, dan laboratorium virtual berbasis skenario.
+**English** · [Bahasa Indonesia](README.id.md)
 
-## Buka atau bangun
+An interactive periodic table that runs in your browser. Look up all 118 elements, turn their samples in 3D, change the temperature to see what melts, and mix elements in a virtual lab.
 
-Buka `dist/index.html` di peramban modern. Berkas mandiri ini memuat skrip, font, ikon, data, serta gambar pratinjau. Hanya tautan keluar ke referensi yang memerlukan jaringan.
+![The Atomipedia periodic table](docs/table-en.webp)
 
-Untuk membangun ulang dari sumber, gunakan Node.js 22 serta npm. Jalankan `npm ci`, `npm test`, lalu `npm run build` dari folder ini. `npm start` memakai Python 3 untuk membuka server statis di `http://127.0.0.1:8417/`. Situs dapat disajikan sebagai satu berkas HTML statis.
+## What you can do
 
-## Fitur
+- **Browse the table.** Press `/` to search by name, symbol, or atomic number, and Enter to open the result. English and Indonesian names both work in either language. Filter by category, period, or state.
+- **Open an element.** Each one has a 3D sample you can turn, a diagram of its electron shells, its main properties, and a short text on what it is and where it is used. Bookmark the ones you want to keep. Bookmarks stay in your browser.
+- **Change the temperature.** Move the slider from −273 to 4,000 °C and the table recolors by state. Try gallium at 25 and then at 30 °C.
+- **Switch to 3D.** See the whole table as a sphere or a helix.
+- **Mix in the lab.** Choose elements and observe them, or pick from a catalog of 57 experiments: 41 reactions, 10 alloys, and 6 mixtures. Good ones to start with are H + O, Cu + Sn, and He + O.
 
-- Cari nama Indonesia atau Inggris, alias, simbol, atau nomor atom. Gunakan `/` untuk membuka pencarian dan Enter untuk memilih. Pilih kategori di legenda atau gabungkan beberapa kriteria lewat Filter.
-- Peta Suhu mengubah warna setiap sel sesuai perkiraan wujud unsur murni pada 1 atm. Bandingkan galium pada 25 dan 30 °C. Model suhu menggunakan ambang transisi, bukan simulasi kinetika. Data yang belum cukup tetap ditandai.
-- Pilih 3D untuk bola unsur dan heliks. Seret untuk memutar dan gunakan roda gulir atau tombol pembesaran. Dalam detail, putar sampel, tampilkan populasi elektron per kulit, atau simpan penanda. Penanda disimpan di penyimpanan lokal peramban. Angka, visualisasi, dan sumber dibahas di [DATA.md](DATA.md).
-- Pada ponsel vertikal, panduan rotasi muncul sekali per pemuatan. Posisi mendatar menampilkan 18 kolom. Tombol lanskap mencoba layar penuh dan Screen Orientation API jika tersedia. Jika penguncian tidak didukung, putar perangkat secara manual atau lanjutkan di posisi tegak. Situs juga mengikuti preferensi pengurangan gerakan sistem.
-- Di Laboratorium, masukkan unsur satu per satu atau buka Katalog eksperimen. Tekan **Amati campuran** untuk melihat kondisi awal. Untuk beberapa skenario, lanjutkan dengan **Simulasikan kondisi**. Coba H + O, N + H + Fe, Cu + Sn, atau He + O.
+| Element details | Temperature map |
+| --- | --- |
+| ![Details of bismuth with its 3D sample](docs/details-en.webp) | ![The table colored by state at 1,100 °C](docs/temperature-en.webp) |
 
-## Cakupan ilmiah
+![Hydrogen and oxygen forming water in the virtual lab](docs/lab-en.webp)
 
-Ada 57 skenario pilihan, termasuk 41 skenario reaksi, 10 paduan, dan 6 campuran. Beberapa skenario menunjukkan dua jalur reaksi. Terdapat pula pengamatan per unsur dan campuran gas mulia ringan. Kombinasi di luar katalog tidak diberi hasil rekaan. Satu pilihan unsur menunjukkan jenis bahan, tanpa menetapkan jumlahnya. Model kualitatif ini tidak menghitung kadar, kecepatan reaksi, hasil kesetimbangan, atau keamanan di dunia nyata. Jangan gunakan untuk merancang percobaan fisik.
+## Language
 
-## Struktur
+Atomipedia opens in English. The **EN / ID** button at the top switches to Indonesian and back, and your choice is remembered. To link straight to one language, add `?lang=en` or `?lang=id` to the address.
 
-- `src/elements.js` dan `src/profiles.js` memuat data dan narasi. `src/phase.js` menghitung kelas wujud.
-- `src/specimen.js` membangun geometri dan shader. `src/posters.js` memuat hasil render WebP untuk perangkat tanpa WebGL 2. `src/universe.js` menata objek dengan CSS3DRenderer.
-- `src/reactions.js` memuat skenario bersumber dan logika simulasi. `src/vessel.js` menggambar ruang reaksi. `src/lab.js` mengelola interaksi.
-- `tests` menguji posisi dan konfigurasi, fase, geometri, neraca atom, identitas campuran, aktivasi, dan keberadaan referensi.
-- Lisensi Three.js, Lucide, Inter, dan Space Grotesk disertakan dalam HTML hasil build.
+## Run it
+
+Download the repository and open `dist/index.html` in a modern browser. That single file contains everything, fonts and images included. Only the links to outside references need a connection.
+
+On a phone, turn it sideways to fit all 18 columns comfortably.
+
+## Build it yourself
+
+You need Node.js 22 and npm.
+
+```sh
+npm ci
+npm test
+npm run build
+```
+
+The result is `dist/index.html`. `npm start` serves it at `http://127.0.0.1:8417/` and needs Python 3.
+
+## How far to trust it
+
+The numbers come from CIAAW, PubChem, and the Royal Society of Chemistry. [DATA.md](DATA.md) explains where each one comes from and which values are missing or predicted.
+
+The lab is a set of described scenarios, not a chemistry engine. It shows one possible outcome under the stated conditions and does not calculate amounts, reaction speed, or safety. A combination outside the catalog is reported as not modeled instead of being given a made-up result. **Do not use it to plan real experiments.**
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `src/page.html`, `src/style.css`, `src/main.js` | The page, its style, and the table |
+| `src/elements.js`, `src/phase.js` | Element data and the state at a given temperature |
+| `src/profiles.en.js`, `src/profiles.js` | Element texts in English and Indonesian |
+| `src/reactions.js`, `src/reactions.en.js` | Lab scenarios with their sources, and their English text |
+| `src/lab.js`, `src/vessel.js` | The lab and the drawing of its vessel |
+| `src/detail.js`, `src/specimen.js`, `src/captions.js` | Element details, 3D samples, and their captions |
+| `src/posters.js` | Still images for devices without WebGL 2 |
+| `src/universe.js`, `src/cosmos.js` | The sphere and helix, the animated atom, and the background |
+| `src/i18n.js`, `src/page.id.js` | Language choice and the Indonesian text of the page |
+| `tests` | Checks for the data, equations, 3D models, and both languages |
+
+In the code, short texts sit next to each other as `t('English', 'Indonesian')`. The tests fail if a profile, scenario, or page text is missing in one of the languages.
+
+## Built with
+
+[Three.js](https://threejs.org/), [Lucide](https://lucide.dev/), [Inter](https://rsms.me/inter/), [Space Grotesk](https://github.com/floriankarsten/space-grotesk), and [esbuild](https://esbuild.github.io/). The licenses of the bundled libraries and fonts are included at the end of `dist/index.html`.

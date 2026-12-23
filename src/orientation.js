@@ -1,19 +1,20 @@
 import {$} from './shared.js'
+import {t} from './i18n.js'
 
-export function setupOrientation(){
+export function setupOrientation(alreadyAsked=false){
  const dialog=$('#orientation'), button=$('#use-landscape'), tip=$('#orientation-tip')
  const portrait=matchMedia('(orientation: portrait) and (max-width: 1024px) and (any-pointer: coarse), (orientation: portrait) and (max-width: 560px) and (hover: none)')
  const compact=matchMedia('(max-width: 950px)')
  const landscape=matchMedia('(orientation: landscape)')
  const lockable=typeof screen.orientation?.lock==='function'
- let asked=false, locked=false, entered=false
- const manual='Aktifkan rotasi otomatis di perangkat, lalu putar ke posisi mendatar. Panduan ini akan tertutup sendiri.'
+ let asked=alreadyAsked, locked=false, entered=false
+ const manual=t('Turn on auto-rotate on your device, then hold it horizontally. This guide closes by itself.','Aktifkan rotasi otomatis di perangkat, lalu putar ke posisi mendatar. Panduan ini akan tertutup sendiri.')
  function unlock(){
   if(locked)try{screen.orientation.unlock()}catch{}
   locked=false
  }
  function sync(){
-  $('#query').placeholder=compact.matches?'Cari unsur...':'Cari unsur atau simbol...'
+  $('#query').placeholder=compact.matches?t('Search...','Cari unsur...'):t('Search element or symbol...','Cari unsur atau simbol...')
   if(landscape.matches&&$('#plane').classList.contains('expanded'))$('#expand').click()
   if(!portrait.matches){
     if(dialog.open)dialog.close()
