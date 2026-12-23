@@ -68,3 +68,7 @@ In the code, short texts sit next to each other as `t('English', 'Indonesian')`.
 ## Built with
 
 [Three.js](https://threejs.org/), [Lucide](https://lucide.dev/), [Inter](https://rsms.me/inter/), [Space Grotesk](https://github.com/floriankarsten/space-grotesk), and [esbuild](https://esbuild.github.io/). The licenses of the bundled libraries and fonts are included at the end of `dist/index.html`.
+
+## License
+
+[MIT](LICENSE). You may use, change, and share Atomipedia, as long as the copyright notice stays with it. The bundled libraries and fonts keep their own licenses.

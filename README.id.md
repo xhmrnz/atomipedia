@@ -68,3 +68,7 @@ Di dalam kode, teks pendek ditulis berdampingan seperti `t('Inggris', 'Indonesia
 ## Dibuat dengan
 
 [Three.js](https://threejs.org/), [Lucide](https://lucide.dev/), [Inter](https://rsms.me/inter/), [Space Grotesk](https://github.com/floriankarsten/space-grotesk), dan [esbuild](https://esbuild.github.io/). Lisensi pustaka dan font yang dipakai ada di bagian akhir `dist/index.html`.
+
+## Lisensi
+
+[MIT](LICENSE). Atomipedia boleh kamu pakai, ubah, dan bagikan, asalkan catatan hak ciptanya tetap disertakan. Pustaka dan font di dalamnya tetap mengikuti lisensinya masing-masing.

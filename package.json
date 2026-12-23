@@ -1,6 +1,7 @@
 {
   "name":"atomipedia",
   "private":true,
+  "license":"MIT",
   "type":"module",
   "scripts":{"build":"node build.mjs","start":"python -m http.server 8417 --bind 127.0.0.1 -d dist","test":"node --test tests/*.test.mjs"},
   "dependencies":{
