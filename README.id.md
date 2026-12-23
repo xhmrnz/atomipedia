@@ -4,6 +4,8 @@
 
 Tabel periodik interaktif yang jalan langsung di browser. Kamu bisa membuka ke-118 unsur, memutar sampelnya dalam 3D, mengubah suhu untuk melihat apa saja yang meleleh, dan mencampur unsur di lab virtual.
 
+**[Buka Atomipedia di itch.io](https://xhmrnz.itch.io/atomipedia)**, gratis dan langsung jalan di browser.
+
 ![Tabel periodik Atomipedia](docs/table-id.webp)
 
 ## Yang bisa kamu lakukan
@@ -26,7 +28,9 @@ Saat pertama dibuka, Atomipedia memakai bahasa Inggris. Klik tombol **EN / ID** 
 
 ## Cara membukanya
 
-Unduh repositori ini, lalu buka `dist/index.html` di browser. Semua yang dibutuhkan sudah ada di satu file itu, termasuk font dan gambarnya. Internet hanya diperlukan kalau kamu membuka tautan referensi.
+Paling cepat lewat [halaman itch.io](https://xhmrnz.itch.io/atomipedia): klik **Run tool** dan aplikasinya langsung terbuka, tanpa mengunduh apa pun. Tampilan awalnya berbahasa Inggris, tinggal klik **EN / ID** untuk menggantinya.
+
+Kalau mau menyimpan salinannya, unduh repositori ini, lalu buka `dist/index.html` di browser. Semua yang dibutuhkan sudah ada di satu file itu, termasuk font dan gambarnya. Internet hanya diperlukan kalau kamu membuka tautan referensi.
 
 Di HP, putar layarnya ke samping supaya 18 kolomnya lebih lega.
 

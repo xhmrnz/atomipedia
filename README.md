@@ -4,6 +4,8 @@
 
 An interactive periodic table that runs in your browser. Look up all 118 elements, turn their samples in 3D, change the temperature to see what melts, and mix elements in a virtual lab.
 
+**[Open Atomipedia on itch.io](https://xhmrnz.itch.io/atomipedia)**, free and right in your browser.
+
 ![The Atomipedia periodic table](docs/table-en.webp)
 
 ## What you can do
@@ -26,7 +28,9 @@ Atomipedia opens in English. The **EN / ID** button at the top switches to Indon
 
 ## Run it
 
-Download the repository and open `dist/index.html` in a modern browser. That single file contains everything, fonts and images included. Only the links to outside references need a connection.
+The quickest way is the [itch.io page](https://xhmrnz.itch.io/atomipedia): click **Run tool** and it starts, with nothing to download.
+
+To keep your own copy, download the repository and open `dist/index.html` in a modern browser. That single file contains everything, fonts and images included. Only the links to outside references need a connection.
 
 On a phone, turn it sideways to fit all 18 columns comfortably.
 
