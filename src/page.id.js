@@ -14,7 +14,7 @@ export const page={
  'Guide and sources':'Panduan dan sumber',
  'Periodic Table':'Tabel Periodik',
  '118 elements':'118 unsur',
- 'Search element or symbol...':'Cari unsur atau simbol...',
+ 'Search elements...':'Cari unsur atau simbol...',
  'Search by element, symbol, or atomic number':'Cari unsur, simbol, atau nomor atom',
  'Temperature map':'Peta suhu',
  'Temperature':'Suhu',

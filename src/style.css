@@ -605,3 +605,14 @@ dialog#orientation{width:min(88vw,380px);padding:27px;text-align:center;backgrou
  .brand svg{width:29px}
  #feature .stats span{font-size:.6rem;padding:0 4px}
 }
+.rack .line{gap:8px}
+.rack .line>*{white-space:nowrap}
+@media(min-width:1021px) and (max-width:1300px){
+ .rack .line h3{font-size:1rem}
+ .rack .line .fine{font-size:.75rem}
+}
+@media(min-width:700px) and (max-width:1060px){
+ .rack .line{gap:4px}
+ .rack .line h3{font-size:.95rem}
+ .rack .line .fine{font-size:.72rem}
+}

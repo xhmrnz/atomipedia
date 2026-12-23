@@ -14,7 +14,7 @@ export function setupOrientation(alreadyAsked=false){
   locked=false
  }
  function sync(){
-  $('#query').placeholder=compact.matches?t('Search...','Cari unsur...'):t('Search element or symbol...','Cari unsur atau simbol...')
+  $('#query').placeholder=compact.matches?t('Search...','Cari unsur...'):t('Search elements...','Cari unsur atau simbol...')
   if(landscape.matches&&$('#plane').classList.contains('expanded'))$('#expand').click()
   if(!portrait.matches){
     if(dialog.open)dialog.close()
