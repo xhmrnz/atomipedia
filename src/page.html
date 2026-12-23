@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b12">
+<title>Atomika • Tabel Periodik Interaktif</title>
+<meta name="description" content="Jelajahi 118 unsur, putar model tiga dimensi, amati susunan elektron, dan simulasikan reaksi di laboratorium virtual Atomika.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23071018'/%3E%3Cg stroke='%2343f2ce' stroke-width='2.4' fill='none'%3E%3Cellipse cx='20' cy='20' rx='7' ry='17' transform='rotate(-45 20 20)'/%3E%3Cellipse cx='20' cy='20' rx='7' ry='17' transform='rotate(45 20 20)'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='2.5' fill='white'/%3E%3C/svg%3E">
+<!-- STYLE -->
+</head>
+<body>
+<canvas id="space" aria-hidden="true"></canvas>
+<header>
+  <div class="header-in wrap">
+    <a href="#tabel" class="brand" aria-label="Beranda Atomika">
+     <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.65" aria-hidden="true">
+       <ellipse cx="24" cy="24" rx="9.2" ry="23" transform="rotate(43 24 24)"/>
+       <ellipse cx="24" cy="24" rx="9.2" ry="23" transform="rotate(-43 24 24)"/>
+       <circle cx="24" cy="24" r="3.15" stroke="none" fill="currentColor"/>
+       <circle cx="10" cy="10" r="4" fill="currentColor" stroke="#080e16" stroke-width="1.5"/>
+     </svg>Atomika</a>
+    <nav aria-label="Navigasi">
+      <a href="#tabel"><i data-i="Grid2x2"></i>Eksplorasi</a>
+      <a href="#lab"><i data-i="FlaskConical"></i><span class="wide">Laboratorium</span><span class="narrow">Lab Virtual</span><span id="lab-badge" hidden></span></a>
+      <a href="#koleksi"><i data-i="Bookmark"></i>Tersimpan</a>
+    </nav>
+    <div class="tools">
+     <button id="sound" class="icon" aria-pressed="false" title="Aktifkan suara" aria-label="Aktifkan suara"><i data-i="VolumeX"></i></button>
+     <button id="full" class="icon" title="Layar penuh" aria-label="Layar penuh"><i data-i="Maximize"></i></button>
+     <span class="vline"></span>
+     <button id="help" class="icon" title="Panduan & sumber" aria-label="Panduan dan sumber"><i data-i="CircleHelp"></i></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+ <section id="tabel">
+   <div class="toolbar">
+     <div class="heading"><h1>Tabel Periodik</h1><span id="total" class="count" aria-live="polite">118 unsur</span></div>
+     <div class="actions">
+       <label class="search"><i data-i="Search"></i>
+         <input id="query" type="search" placeholder="Cari unsur atau simbol..." aria-label="Cari unsur, simbol, atau nomor atom" autocomplete="off" spellcheck="false"><kbd>/</kbd>
+       </label>
+       <button id="heat" class="btn" aria-pressed="false" aria-label="Peta suhu" title="Peta suhu"><i data-i="Thermometer"></i><span>Suhu</span></button>
+       <div class="filter-holder">
+        <button class="btn" id="filter" title="Filter" aria-label="Filter" aria-expanded="false" aria-controls="filter-menu"><i data-i="SlidersHorizontal"></i><span>Filter</span></button>
+        <div id="filter-menu" class="panel popover" hidden></div>
+       </div>
+       <div class="switch" id="views" aria-label="Tampilan">
+         <button class="on" data-view="2d" aria-pressed="true" title="Tabel dua dimensi"><i data-i="Grid3x3"></i>2D</button>
+         <button data-view="3d" aria-pressed="false" title="Jelajahi ruang 3D"><i data-i="Box"></i>3D</button>
+       </div>
+     </div>
+   </div>
+   <div id="climate" class="panel" hidden>
+    <div class="temperature">
+     <label><input type="number" min="-273" max="4000" value="25" step="1" id="degrees" aria-label="Suhu dalam derajat Celsius"> °C</label>
+     <input type="range" min="-273" max="4000" step="1" value="25" id="temp-range" aria-label="Geser suhu">
+     <button class="icon" id="room" aria-label="Kembali ke 25 °C" title="Kembali ke 25 °C"><i data-i="RotateCcw"></i></button>
+     <button class="icon" id="heat-close" aria-label="Tutup peta suhu"><i data-i="X"></i></button>
+    </div>
+    <div class="phase-key"></div>
+    <p class="fine">Perkiraan wujud unsur murni pada 1 atm. Warna mengikuti suhu. Model 3D di detail tetap menunjukkan sampel acuan.</p>
+   </div>
+   <div id="activeFilters" hidden></div>
+   <div id="plane">
+    <div id="table-window"><div id="grid" role="group" aria-label="Tabel periodik unsur"></div></div>
+    <button id="feature" aria-label="Buka detail Karbon">
+      <canvas id="atom" aria-hidden="true"></canvas>
+      <span id="feature-text"></span>
+    </button>
+    <button id="expand" class="btn" aria-pressed="false"><i data-i="Maximize"></i><span>Perbesar tabel</span></button>
+   </div>
+   <div id="universe" hidden>
+    <div id="spaceTiles"></div>
+    <div class="orbit-controls">
+      <div class="switch"><button id="sphere" class="on"><i data-i="Globe"></i>Bola</button><button id="helix"><i data-i="Dna"></i>Heliks</button></div>
+      <button class="icon btn" id="zoomOut" title="Perkecil" aria-label="Perkecil"><i data-i="Minus"></i></button>
+      <button class="icon btn" id="zoomIn" title="Perbesar" aria-label="Perbesar"><i data-i="Plus"></i></button>
+      <button class="icon btn" id="recenter" title="Atur ulang kamera" aria-label="Atur ulang kamera"><i data-i="Scan"></i></button>
+    </div>
+    <span class="guide"><i data-i="Hand"></i>Seret untuk memutar</span>
+   </div>
+   <div id="legend" aria-label="Filter berdasarkan jenis unsur"></div>
+ </section>
+ <section id="lab" hidden></section>
+ <section id="koleksi" hidden></section>
+</main>
+<dialog id="detail" aria-labelledby="detail-title" class="panel"></dialog>
+<dialog id="guide" aria-labelledby="guide-title" class="panel"></dialog>
+<dialog id="orientation" aria-labelledby="orientation-title" aria-describedby="orientation-tip" class="panel">
+ <div class="rotate-visual" aria-hidden="true">
+  <svg viewBox="0 0 150 114" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+   <g class="phone">
+    <rect x="50" y="11" width="50" height="92" rx="9" fill="#0b1a28"/>
+    <path d="M69 96h12M72 18h6"/>
+    <g transform="translate(75 57)" stroke-width="1.5">
+     <ellipse rx="15" ry="6" transform="rotate(45)"/><ellipse rx="15" ry="6" transform="rotate(-45)"/>
+     <circle r="1.5" fill="currentColor"/>
+    </g>
+   </g>
+   <path d="M24 48a49 49 0 0 1 34-37M48 7l10 4-5 10M126 66a49 49 0 0 1-34 37m10 4-10-4 5-10" opacity=".66"/>
+  </svg>
+ </div>
+ <h2 id="orientation-title">Putar layar ke lanskap</h2>
+ <p id="orientation-tip" aria-live="polite">Putar perangkat ke posisi mendatar agar 18 kolom tabel lebih mudah dibaca.</p>
+ <button id="use-landscape" class="btn primary">Gunakan lanskap</button>
+ <button id="stay" class="link">Lanjutkan dalam mode potret</button>
+</dialog>
+<div role="status" id="message"></div>
+<noscript>Aktifkan JavaScript untuk menjelajahi Atomika.</noscript>
+<!-- APP -->
+</body></html>
